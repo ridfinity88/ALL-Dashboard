@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Industrial Plant Hub | Machine Monitoring Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #090d16;
+            --bg-secondary: #111827;
+            --card-bg: rgba(30, 41, 59, 0.45);
+            --card-bg-hover: rgba(30, 41, 59, 0.8);
+            --border-color: rgba(148, 163, 184, 0.15);
+            --border-active: rgba(56, 189, 248, 0.5);
+            --accent-cyan: #38bdf8;
+            --accent-emerald: #10b981;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #475569;
+            --shadow-glow: 0 0 30px rgba(56, 189, 248, 0.18);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: var(--bg-primary);
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.08) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.06) 0%, transparent 45%),
+                linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow-x: hidden;
+        }
+
+        /* Header Navigation */
+        header {
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(9, 13, 22, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+        }
+
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(16, 185, 129, 0.2));
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-cyan);
+        }
+
+        .brand-text h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            line-height: 1.2;
+        }
+
+        .brand-text span {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            background: rgba(17, 24, 39, 0.7);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            border: 1px solid var(--border-color);
+            font-size: 0.85rem;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent-emerald);
+            font-weight: 500;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-emerald);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-emerald);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.8; }
+        }
+
+        .clock {
+            color: var(--text-secondary);
+            font-family: 'Inter', sans-serif;
+            font-variant-numeric: tabular-nums;
+            border-left: 1px solid var(--border-color);
+            padding-left: 1.25rem;
+        }
+
+        /* Main Content */
+        main {
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.85rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #ffffff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Grid Layout for 5 Plants */
+        .plants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* Plant Card Styling */
+        .plant-card {
+            position: relative;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            text-decoration: none;
+            color: inherit;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            overflow: hidden;
+        }
+
+        /* Active Plant Card */
+        .plant-card.active {
+            cursor: pointer;
+        }
+
+        .plant-card.active::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-emerald));
+            opacity: 0.8;
+            transition: opacity 0.3s ease;
+        }
+
+        .plant-card.active:hover {
+            transform: translateY(-6px);
+            background: var(--card-bg-hover);
+            border-color: var(--border-active);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .plant-card.active:active {
+            transform: translateY(-2px);
+        }
+
+        /* Disabled / Offline Plant Card */
+        .plant-card.disabled {
+            cursor: default;
+            opacity: 0.55;
+            user-select: none;
+            background: rgba(15, 23, 42, 0.4);
+        }
+
+        /* Status Badge inside Card */
+        .badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .badge-online {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--accent-emerald);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-offline {
+            background: rgba(71, 85, 105, 0.2);
+            color: var(--text-secondary);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+        }
+
+        /* Factory Icon Wrapper */
+        .icon-wrapper {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .plant-card.active .icon-wrapper {
+            background: linear-gradient(145deg, rgba(56, 189, 248, 0.15), rgba(14, 165, 233, 0.05));
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            color: var(--accent-cyan);
+        }
+
+        .plant-card.active:hover .icon-wrapper {
+            transform: scale(1.08);
+            background: linear-gradient(145deg, rgba(56, 189, 248, 0.25), rgba(16, 185, 129, 0.15));
+            border-color: var(--accent-cyan);
+            color: #ffffff;
+        }
+
+        .plant-card.disabled .icon-wrapper {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(71, 85, 105, 0.2);
+            color: var(--text-muted);
+        }
+
+        .factory-svg {
+            width: 42px;
+            height: 42px;
+        }
+
+        /* Card Typography */
+        .plant-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: var(--text-primary);
+        }
+
+        .plant-card.disabled .plant-title {
+            color: var(--text-secondary);
+        }
+
+        .plant-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: 1.5rem;
+        }
+
+        .plant-card.disabled .plant-subtitle {
+            color: var(--text-muted);
+        }
+
+        /* Action Indicator */
+        .action-link {
+            margin-top: auto;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            color: var(--accent-cyan);
+            transition: gap 0.25s ease;
+        }
+
+        .plant-card.active:hover .action-link {
+            gap: 0.7rem;
+        }
+
+        .action-disabled {
+            margin-top: auto;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
+        footer {
+            padding: 1.5rem 2rem;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            background: rgba(9, 13, 22, 0.6);
+        }
+
+        .watermark {
+            color: var(--accent-cyan);
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 640px) {
+            header {
+                padding: 1.25rem 1.25rem;
+            }
+            .header-container {
+                justify-content: center;
+                text-align: center;
+            }
+            .brand {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            .system-status {
+                width: 100%;
+                justify-content: center;
+            }
+            main {
+                padding: 2rem 1.25rem;
+            }
+            .section-header h2 {
+                font-size: 1.5rem;
+            }
+            .plants-grid {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            .plant-card {
+                flex-direction: row;
+                text-align: left;
+                padding: 1.25rem;
+                gap: 1rem;
+            }
+            .icon-wrapper {
+                width: 58px;
+                height: 58px;
+                margin-bottom: 0;
+                flex-shrink: 0;
+                border-radius: 14px;
+            }
+            .factory-svg {
+                width: 30px;
+                height: 30px;
+            }
+            .card-content {
+                flex: 1;
+            }
+            .badge {
+                margin-bottom: 0.35rem;
+                display: inline-block;
+                font-size: 0.65rem;
+                padding: 0.15rem 0.55rem;
+            }
+            .plant-title {
+                font-size: 1.1rem;
+                margin-bottom: 0.15rem;
+            }
+            .plant-subtitle {
+                margin-bottom: 0;
+                font-size: 0.8rem;
+            }
+            .action-link, .action-disabled {
+                display: none;
+            }
+            .mobile-chevron {
+                display: block !important;
+                color: var(--accent-cyan);
+            }
+            .plant-card.disabled .mobile-chevron {
+                color: var(--text-muted);
+            }
+        }
+
+        .mobile-chevron {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="brand">
+                <div class="brand-logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                        <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                        <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>PLANT MONITORING HUB</h1>
+                    <span>Central Industrial IoT & Machine Dashboard</span>
+                </div>
+            </div>
+
+            <div class="system-status">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span>2 / 5 Online</span>
+                </div>
+                <div class="clock" id="live-clock">--:--:--</div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="section-header">
+            <h2>เลือกโรงงานที่ต้องการตรวจสอบ</h2>
+            <p>ระบบติดตามสถานะการทำงานของเครื่องจักรแบบเรียลไทม์ (Real-time Machine Monitoring)</p>
+        </div>
+
+        <div class="plants-grid">
+            <!-- โรงงานที่ 1 (Active) -->
+            <a href="https://ridfinity88.github.io/Machine-Plant1-Dashboard/index.html" class="plant-card active">
+                <div class="icon-wrapper">
+                    <svg class="factory-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                        <path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <span class="badge badge-online">● Online</span>
+                    <h3 class="plant-title">โรงงานที่ 1</h3>
+                    <p class="plant-subtitle">Plant 1 • Machine Line</p>
+                </div>
+                <div class="action-link">
+                    <span>เข้าสู่ระบบ Dashboard</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </div>
+                <svg class="mobile-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <!-- โรงงานที่ 2 (Active) -->
+            <a href="https://ridfinity88.github.io/Machine-Plant2-Dashboard/index.html" class="plant-card active">
+                <div class="icon-wrapper">
+                    <svg class="factory-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                        <path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <span class="badge badge-online">● Online</span>
+                    <h3 class="plant-title">โรงงานที่ 2</h3>
+                    <p class="plant-subtitle">Plant 2 • Machine Line</p>
+                </div>
+                <div class="action-link">
+                    <span>เข้าสู่ระบบ Dashboard</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </div>
+                <svg class="mobile-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <!-- โรงงานที่ 3 (Disabled) -->
+            <div class="plant-card disabled" aria-disabled="true">
+                <div class="icon-wrapper">
+                    <svg class="factory-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                        <path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <span class="badge badge-offline">Standby</span>
+                    <h3 class="plant-title">โรงงานที่ 3</h3>
+                    <p class="plant-subtitle">Plant 3 • Coming Soon</p>
+                </div>
+                <div class="action-disabled">ยังไม่เปิดใช้งาน</div>
+            </div>
+
+            <!-- โรงงานที่ 4 (Disabled) -->
+            <div class="plant-card disabled" aria-disabled="true">
+                <div class="icon-wrapper">
+                    <svg class="factory-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                        <path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <span class="badge badge-offline">Standby</span>
+                    <h3 class="plant-title">โรงงานที่ 4</h3>
+                    <p class="plant-subtitle">Plant 4 • Coming Soon</p>
+                </div>
+                <div class="action-disabled">ยังไม่เปิดใช้งาน</div>
+            </div>
+
+            <!-- โรงงานที่ 5 (Disabled) -->
+            <div class="plant-card disabled" aria-disabled="true">
+                <div class="icon-wrapper">
+                    <svg class="factory-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>
+                        <path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/>
+                    </svg>
+                </div>
+                <div class="card-content">
+                    <span class="badge badge-offline">Standby</span>
+                    <h3 class="plant-title">โรงงานที่ 5</h3>
+                    <p class="plant-subtitle">Plant 5 • Coming Soon</p>
+                </div>
+                <div class="action-disabled">ยังไม่เปิดใช้งาน</div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        Industrial Automation & Monitoring System &bull; Designed by <span class="watermark">RiDFinity Design</span>
+    </footer>
+
+    <script>
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('th-TH', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            });
+            document.getElementById('live-clock').textContent = timeString;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+</body>
+</html>
